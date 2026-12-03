@@ -246,14 +246,17 @@ fun PlayRecordingScreen(filePath: String, onDone: () -> Unit, navController: Nav
          },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
-        Column(
+        // Short, wide screens (a tablet or phone in landscape) don't have the height for the stacked
+        // layout: the button row can't fit under the waveform and Compose throws. Put the controls
+        // beside the waveform there instead.
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .padding(16.dp)
         ) {
+            val compact = maxHeight < 520.dp && maxWidth > maxHeight
+
 
             val displayBarCount = min(staticAmpsState.value?.size ?: requestedBarCount, maxVisibleBars)
 
@@ -270,10 +273,9 @@ fun PlayRecordingScreen(filePath: String, onDone: () -> Unit, navController: Nav
             }
 
 
+            val waveformPane: @Composable (Modifier) -> Unit = { paneModifier ->
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
+                    modifier = paneModifier
                         .clip(MaterialTheme.shapes.extraLarge)
                         .background(MaterialTheme.colorScheme.surfaceContainer),
                     contentAlignment = Alignment.Center
@@ -310,8 +312,10 @@ fun PlayRecordingScreen(filePath: String, onDone: () -> Unit, navController: Nav
                 }
             }
 
+            }
+
+            val controlsPane: @Composable () -> Unit = {
             val interactionSource = remember { MutableInteractionSource() }
-            Spacer(Modifier.height(24.dp))
             Column(
                 Modifier.padding(end = 5.dp, start = 5.dp)
             ) {
@@ -462,8 +466,33 @@ fun PlayRecordingScreen(filePath: String, onDone: () -> Unit, navController: Nav
             }
 
 
-            Spacer(modifier = Modifier.height(24.dp))
+            }
 
+            if (compact) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    waveformPane(Modifier.weight(1f).fillMaxHeight())
+                    Spacer(Modifier.width(24.dp))
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) { controlsPane() }
+                }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    waveformPane(Modifier.fillMaxWidth().weight(1f))
+                    Spacer(Modifier.height(24.dp))
+                    controlsPane()
+                    Spacer(Modifier.height(24.dp))
+                }
+            }
         }
     }
 }
