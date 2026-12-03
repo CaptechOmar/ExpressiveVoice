@@ -93,6 +93,7 @@ class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         PreferencesHelper.init(this)
+        com.pranshulgg.recordmaster.helpers.CrashReporter.install(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handleIntent(intent)
@@ -146,6 +147,41 @@ class MainActivity : ComponentActivity() {
                 dynamicColor = useDynamicColor,
                 useExpressive = useExpressiveColor
             ) {
+                // The app crashed last time: offer to share what went wrong.
+                var crashReport by remember {
+                    mutableStateOf(com.pranshulgg.recordmaster.helpers.CrashReporter.pending(this@MainActivity))
+                }
+                crashReport?.let { report ->
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = {
+                            com.pranshulgg.recordmaster.helpers.CrashReporter.clear(this@MainActivity)
+                            crashReport = null
+                        },
+                        title = { androidx.compose.material3.Text("The app crashed last time") },
+                        text = {
+                            androidx.compose.material3.Text(
+                                "Sharing the error details helps get it fixed. Nothing is sent unless you tap Share."
+                            )
+                        },
+                        confirmButton = {
+                            androidx.compose.material3.TextButton(onClick = {
+                                val send = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, report)
+                                }
+                                startActivity(Intent.createChooser(send, "Share crash details"))
+                                com.pranshulgg.recordmaster.helpers.CrashReporter.clear(this@MainActivity)
+                                crashReport = null
+                            }) { androidx.compose.material3.Text("Share") }
+                        },
+                        dismissButton = {
+                            androidx.compose.material3.TextButton(onClick = {
+                                com.pranshulgg.recordmaster.helpers.CrashReporter.clear(this@MainActivity)
+                                crashReport = null
+                            }) { androidx.compose.material3.Text("Dismiss") }
+                        }
+                    )
+                }
                 NavHost(
                     modifier = Modifier.background(MaterialTheme.colorScheme.surface),
                     navController = navController, startDestination = "homePage",
