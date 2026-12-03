@@ -370,21 +370,19 @@ fun PlayRecordingScreen(filePath: String, onDone: () -> Unit, navController: Nav
             interactionSources.forEach { HapticOnPress(it) }
 
 
-            ButtonGroup(
-
-                overflowIndicator = { menuState ->
-                    FilledIconButton(
-                        onClick = {}) {} }
+            // A plain Row, not Material's ButtonGroup: ButtonGroup's measure code throws on some
+            // screen sizes (it crashed this screen on a tablet in landscape).
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
 
-                customItem(
-                    {
-                        Button(
+                                        Button(
                             interactionSource = interactionSources[0],
                             modifier = Modifier
                                 .height(ButtonDefaults.LargeContainerHeight)
-                                .width(76.dp)
-                                .animateWidth(interactionSources[0]),
+                                .width(76.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                             ),
@@ -396,21 +394,14 @@ fun PlayRecordingScreen(filePath: String, onDone: () -> Unit, navController: Nav
                         ) {
                             Symbol(R.drawable.replay_5_24px, size = 28.dp, color = MaterialTheme.colorScheme.onSurface)
                         }
-                    },
-                    { state ->
-
-                    }
-                )
 
 
-                customItem(
-                    {
-                        ToggleButton(
+                                        ToggleButton(
                             interactionSource = interactionSources[1],
                             modifier = Modifier
                                 .weight(1f)
                                 .height(ButtonDefaults.LargeContainerHeight)
-                                .fillMaxWidth().animateWidth(interactionSources[1]),
+                                .fillMaxWidth(),
                             colors = ToggleButtonDefaults.toggleButtonColors(
                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                                 checkedContainerColor = MaterialTheme.colorScheme.errorContainer
@@ -430,19 +421,13 @@ fun PlayRecordingScreen(filePath: String, onDone: () -> Unit, navController: Nav
                                 color = if (isPlaying) MaterialTheme.colorScheme.onErrorContainer
                                 else MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 24.sp)
                         }
-                    },
-                    { state -> }
-                )
 
 
-                customItem(
-                    {
-                        Button(
+                                        Button(
                             interactionSource = interactionSources[2],
                             modifier = Modifier
                                 .height(ButtonDefaults.LargeContainerHeight)
-                                .width(76.dp)
-                                .animateWidth(interactionSources[2]),
+                                .width(76.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                             ),
@@ -457,11 +442,6 @@ fun PlayRecordingScreen(filePath: String, onDone: () -> Unit, navController: Nav
 
 
                         }
-                    },
-                    { state ->
-
-                    }
-                )
 
             }
 
